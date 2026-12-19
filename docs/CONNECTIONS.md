@@ -15,6 +15,20 @@ For Bybit and Binance, create a separate key for this installation. Keep withdra
 
 **A separate Journal key is useful even if you already trade.** The Journal checks dedicated keys for read-only access. Selecting an existing trading connection in the Journal leaves that key’s original permissions intact.
 
+## Where does the desktop app send data?
+
+Schizo Terminal Local starts its own [server](../server.mjs) on `127.0.0.1:4364`. The desktop window and server run on the same computer. You can inspect the [request routing](../public/local-network.js) and [exchange gateway](../lib/gateway.mjs) in this repository.
+
+| Action | What happens |
+| --- | --- |
+| Save a local profile | The app writes encrypted state to the desktop profile. The [storage code](../lib/store.mjs) shows how it handles the key on each OS. |
+| Open a public chart | The data provider receives market data requests. You can request prices without giving the app a trading key. |
+| Import account history | The Journal requests private records from the selected exchange. [Supported history readers](../public/journal-providers.mjs) cover Bybit and Binance. |
+| Submit an exchange order | The local gateway sends an authenticated request through your computer’s network. The exchange decides whether to accept it. |
+| Check for an update | The [desktop updater](../electron/desktop-updates.cjs) checks GitHub for a release. You can disable automatic checks in **Updates**. |
+
+**Protect the whole profile directory.** Windows uses [user-bound data protection](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata) for the storage key. On macOS and Linux, the key file sits beside the encrypted state. Someone who obtains both files may be able to read it. Keep [backups and Journal exports](RECOVERY.md) private and out of public issues.
+
 ## Set an IP restriction
 
 Where the venue offers an IP allowlist, use the **public outbound IP** of the connection the desktop app uses. Its local server listens on `127.0.0.1`. That loopback address and private network addresses such as `192.168.x.x` are unsuitable for the exchange’s public IP field.

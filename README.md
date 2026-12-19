@@ -1,12 +1,14 @@
 ![Schizo Terminal Local](docs/github/banner.svg)
 
-# Institutional-Grade Open-Source Trading Terminal — Tealstreet Alternative
+# Institutional-Grade Open-Source Trading Terminal - Tealstreet Alternative
 
 [![Latest version](https://img.shields.io/github/v/release/GreenComponentovich/Institutional-Grade-Open-Source-Trading-Terminal-Tealstreet-Alternative?style=flat&labelColor=17252e&label=release&color=37d5b3)](https://github.com/GreenComponentovich/Institutional-Grade-Open-Source-Trading-Terminal-Tealstreet-Alternative/releases/latest) [![Release asset downloads](https://img.shields.io/github/downloads/GreenComponentovich/Institutional-Grade-Open-Source-Trading-Terminal-Tealstreet-Alternative/total?style=flat&labelColor=17252e&label=asset%20downloads&color=86c9ff)](https://github.com/GreenComponentovich/Institutional-Grade-Open-Source-Trading-Terminal-Tealstreet-Alternative/releases) [![AGPL-3.0 license](https://img.shields.io/badge/license-AGPL--3.0-ae9bf4?style=flat&labelColor=17252e)](LICENSE) [![Desktop builds](https://img.shields.io/github/actions/workflow/status/GreenComponentovich/Institutional-Grade-Open-Source-Trading-Terminal-Tealstreet-Alternative/desktop.yml?branch=main&style=flat&labelColor=17252e&label=build)](https://github.com/GreenComponentovich/Institutional-Grade-Open-Source-Trading-Terminal-Tealstreet-Alternative/actions/workflows/desktop.yml) [![Installer launch tests](https://img.shields.io/github/actions/workflow/status/GreenComponentovich/Institutional-Grade-Open-Source-Trading-Terminal-Tealstreet-Alternative/verify-downloads.yml?branch=main&style=flat&labelColor=17252e&label=launch%20tests)](https://github.com/GreenComponentovich/Institutional-Grade-Open-Source-Trading-Terminal-Tealstreet-Alternative/actions/workflows/verify-downloads.yml)
 
-**Schizo Terminal Local** puts charts, order flow, execution and trade review in one desktop workspace. Connect Bybit, Binance, Hyperliquid or Lighter. Your profile lives on your computer. You can start without a Schizo login, Auth0 or a VPS.
+**Schizo Terminal Local** is an open-source crypto trading terminal for Windows, macOS and Linux. Watch order flow, place orders on Bybit, Binance, Hyperliquid or Lighter, and review trades in a built-in journal. The desktop app runs on your computer without a Schizo account, Auth0 or a VPS.
 
-[Download](#download-schizo-terminal-local) · [Try the demo](https://schizo.pro/demo) · [Screenshots](#screenshots) · [Exchanges](#exchange-integrations) · [Risk](#risk-controls) · [Backups](docs/RECOVERY.md) · [Troubleshooting](docs/RECOVERY.md#troubleshooting) · [Contribute](CONTRIBUTING.md)
+**Try it without keys.** The [browser demo](https://schizo.pro/demo) simulates orders. On desktop, you can watch public markets or [review 126 fictional trades](docs/JOURNAL.md) before connecting an exchange. A connected desktop account with trading permissions can place real orders.
+
+[Download](#download-schizo-terminal-local) · [Screenshots](#screenshots) · [Exchanges](#exchange-integrations) · [Chaser orders](#chaser-orders) · [Risk](#risk-controls) · [Compare terminals](docs/COMPARISON.md) · [FAQ](docs/FAQ.md) · [Release notes](CHANGELOG.md)
 
 ## Download Schizo Terminal Local
 
@@ -69,16 +71,18 @@ Select any image to open it at full resolution.
 
 ## Exchange integrations
 
+Trading access and Journal imports are separate. Select an exchange for its connection instructions.
+
 | Exchange | Derivatives | Spot | Journal history import |
 | --- | --- | --- | --- |
-| **Bybit** | Linear and inverse | Optional, fully funded | Linear and inverse closes |
-| **Binance** | USDⓈ-M Futures, with Standard or Portfolio Margin detection | Separate Spot connection | USDⓈ-M Futures |
-| **Hyperliquid** | Perpetuals | Optional | Unavailable |
-| **Lighter** | Perpetuals | Unavailable | Unavailable |
+| [**Bybit**](docs/CONNECTIONS.md#bybit) | Linear and inverse | Optional, fully funded | Linear and inverse closes |
+| [**Binance**](docs/CONNECTIONS.md#binance) | USDⓈ-M Futures, with Standard or Portfolio Margin detection | Separate Spot connection | USDⓈ-M Futures |
+| [**Hyperliquid**](docs/CONNECTIONS.md#hyperliquid) | Perpetuals | Optional | Unavailable |
+| [**Lighter**](docs/CONNECTIONS.md#lighter) | Perpetuals | Unavailable | Unavailable |
 
 The table describes the connectors in this edition. Available instruments and actions depend on your exchange, region, account mode and key permissions. Grey entries marked **In development** cannot take credentials or place orders through the picker.
 
-[Connection instructions, IP restrictions and key permissions](docs/CONNECTIONS.md)
+[Key permissions and IP restrictions](docs/CONNECTIONS.md) · [Where your data goes](docs/CONNECTIONS.md#where-does-the-desktop-app-send-data)
 
 ## What runs locally
 
@@ -100,6 +104,11 @@ The app starts a server on `127.0.0.1:4364` and stops it on exit. Your desktop p
 | News and calendar | Filter headlines and follow scheduled releases alongside the chart. |
 | Journal and Analytics | Inspect entry and exit fills, add review notes and compare P&L, fees, win rate and profit factor over a date range. |
 
+### Two ways to explore the workspace
+
+- **Follow a market move.** Put the order book next to Trades. A visible bid can disappear when someone cancels it. Check the tape for a matching fill before treating the change as a trade. [Order flow workspace example](https://schizo.pro/guides/order-flow-workspace-example)
+- **Review a closed position.** Open the sample Journal and trace two entries and two exits back to one result. [Work through a BTCUSDT short](docs/JOURNAL.md)
+
 ### Accounts, orders and balances
 
 The **Place Order** panel has seven modes. Availability varies by market, connection and account type.
@@ -108,13 +117,23 @@ The **Place Order** panel has seven modes. Availability varies by market, connec
 | --- | --- |
 | Limit | Specify the price and size. A resting order can remain open. |
 | Market | Request an immediate trade against available liquidity. The fill price can differ from the displayed price. |
-| Quick | Use a preset price offset or chase control where supported. |
-| TWAP | Split an order into smaller submissions over time. |
+| Quick | Use a preset price offset or start a [Chaser order](#chaser-orders) with **Chase Bid** or **Chase Ask**. |
+| TWAP | Split an order into smaller submissions over time. Where supported, choose Market orders, Limit orders or Limit chaser for the slices. |
 | Scaled | Distribute orders across a price range. |
 | TP/SL | Configure take-profit and stop-loss instructions for a position. |
 | Conditional | Specify a trigger for an order. Check its trigger source and execution type. |
 
 If you lose the connection during submission, check the exchange’s open orders, fills and positions before trying again. A missing confirmation does not tell you whether the order reached the exchange.
+
+### Chaser orders
+
+A **Chaser** follows the best bid or ask with a post-only limit order. For example, if the best bid moves from 100.00 to 100.10, **Chase Bid** can reprice the unfilled quantity to 100.10. Use a regular **Limit** order if you need a fixed price. Neither method guarantees a fill.
+
+- **Start one order** from **Place Order → Quick → Chase Bid** or **Chase Ask**. If the controls are hidden, look for **Enable Chase Orders** in settings.
+- **Chase each TWAP slice** with **Place Order → TWAP → Child order type → Limit chaser**.
+- **Monitor progress** in **Chasers**. Check **Open Orders** and **Fills** for the exchange result.
+
+Schizo Terminal Local v0.6.5 enables chasing on Bybit, Binance and Hyperliquid perpetual markets. The Hyperliquid Spot and Lighter connectors disable it. Availability also depends on the instrument and account. Keep the terminal connected while chasing. If it stops, check the exchange for any remaining order.
 
 ## Risk controls
 
@@ -144,6 +163,8 @@ The installed version appears beside **Window**. Select **Updates** (the arrow b
 
 [Back up your profile](docs/RECOVERY.md) before updating or moving computers. The Windows vault key is tied to your Windows user. A Journal export contains readable trade history and notes.
 
+[Version history and upgrade paths](CHANGELOG.md) · [Troubleshooting](docs/RECOVERY.md#troubleshooting)
+
 ## Run from source
 
 Install [Node.js 22](https://nodejs.org/) and Git, then run these commands in a terminal.
@@ -170,10 +191,10 @@ These are areas for contributions. Timing and inclusion depend on testing and re
 - **Journal imports** — Add history readers for more venues, with checks for duplicate fills, partial closes and fees.
 - **Desktop distribution** — Improve installer signing and verification on Windows and macOS.
 
-[Report a bug or propose a feature](https://github.com/GreenComponentovich/Institutional-Grade-Open-Source-Trading-Terminal-Tealstreet-Alternative/issues) · [Report a vulnerability privately](https://github.com/GreenComponentovich/Institutional-Grade-Open-Source-Trading-Terminal-Tealstreet-Alternative/security/advisories/new) · [Website](https://schizo.pro/) · [Product documentation](https://schizo.pro/docs)
+[Ask the community](https://github.com/GreenComponentovich/Institutional-Grade-Open-Source-Trading-Terminal-Tealstreet-Alternative/discussions) · [Report a bug](https://github.com/GreenComponentovich/Institutional-Grade-Open-Source-Trading-Terminal-Tealstreet-Alternative/issues) · [Report a vulnerability privately](https://github.com/GreenComponentovich/Institutional-Grade-Open-Source-Trading-Terminal-Tealstreet-Alternative/security/advisories/new) · [Website](https://schizo.pro/) · [Product documentation](https://schizo.pro/docs)
 
 ## License
 
 Original Schizo Terminal code is licensed under [GNU AGPL version 3](LICENSE). See [Third-party notices](THIRD-PARTY.md) for separately licensed components, including the bundled charting software.
 
-Tealstreet is mentioned for comparison. This is an independent project. Product and exchange names belong to their respective owners.
+Schizo is an independent project. [Tealstreet and Insilico Terminal](docs/COMPARISON.md) are mentioned for comparison. Product and exchange names belong to their respective owners.
