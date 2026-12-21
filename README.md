@@ -86,7 +86,7 @@ The table describes the connectors in this edition. Available instruments and ac
 
 ## What runs locally
 
-The app starts a server on `127.0.0.1:4364` and stops it on exit. Your desktop profile is separate from your schizo.pro login. Schizo Chat and online presence are omitted.
+The app starts a server on `127.0.0.1:4364` and stops it on exit. Your desktop profile is separate from your schizo.pro login. [Compare Local and the web terminal](https://schizo.pro/open-source) before moving a workspace. Schizo Chat and online presence are omitted.
 
 - **Offline** — Sign in locally, rearrange panels and review imported history. A chart that needs fresh candles may be empty.
 - **Online without keys** — Browse instruments and public feeds. Charts, news, market rankings and update checks contact their respective providers.
@@ -127,7 +127,7 @@ If you lose the connection during submission, check the exchange’s open orders
 
 ### Chaser orders
 
-A **Chaser** follows the best bid or ask with a post-only limit order. For example, if the best bid moves from 100.00 to 100.10, **Chase Bid** can reprice the unfilled quantity to 100.10. Use a regular **Limit** order if you need a fixed price. Neither method guarantees a fill.
+A **Chaser** follows the best bid or ask with a post-only limit order. For example, if the best bid moves from 100.00 to 100.10, **Chase Bid** can reprice the unfilled quantity to 100.10. Use a regular **Limit** order if you need a fixed price. Neither method guarantees a fill. [Follow a Chaser through a partial fill](https://schizo.pro/guides/crypto-chaser-orders) to see how the remaining quantity changes.
 
 - **Start one order** from **Place Order → Quick → Chase Bid** or **Chase Ask**. If the controls are hidden, look for **Enable Chase Orders** in settings.
 - **Chase each TWAP slice** with **Place Order → TWAP → Child order type → Limit chaser**.

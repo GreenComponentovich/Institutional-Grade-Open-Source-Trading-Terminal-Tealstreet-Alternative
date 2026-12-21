@@ -22,6 +22,12 @@ The buyback cost more than the initial sale. The Journal already includes the fe
 
 For a second check, enter **60** in **Planned risk for this trade**. The result is **−1.5 R** because the trade lost 90 USDT against a hypothetical 60 USDT plan. This field records your review. It does not place a stop order. Sample reviews are temporary.
 
+## Cross-check a different trade in a spreadsheet
+
+Download the [blank journal and three worked rows](https://schizo.pro/guides/crypto-trading-journal-template). The CSV uses the latest BTCUSDT, ETHUSDT and SOLUSDT trades from the same sample generator. Match on symbol, side and entry value because the dates move.
+
+The **last BTCUSDT short** sold for 2,190.00 USDT. Buying it back cost 2,212.90 USDT. Subtracting 2.10 USDT in fees gives **−25.00 USDT**. Compare the [four simulated fills](https://schizo.pro/features/trading-journal#sample-position) with the single completed row. Use the blank file for manual review. It does not import trades into the app.
+
 ## Reconcile the full sample
 
 Clear the symbol, date and search filters and select **All history**. The [Journal summary](../public/journal-model.mjs) uses one result per closed sample trade.

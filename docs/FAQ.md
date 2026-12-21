@@ -10,6 +10,10 @@
 | Use the hosted terminal | [Schizo Terminal on the web](https://schizo.pro/trade) | The web workspace uses a Schizo sign-in. |
 | Run the terminal on my own computer | [Schizo Terminal Local](../README.md#download-schizo-terminal-local) | Install on Windows, macOS or Linux and create a separate local profile. Connected trading accounts can submit real orders. |
 
+## Does Schizo Terminal have a token?
+
+No. You can run the desktop software without buying a token. The [project page](https://schizo.pro/about) identifies the publisher and links to the official channels.
+
 ## Do I need a subscription, Auth0 or a VPS?
 
 You can install and run the desktop release without a Schizo subscription, hosted login or rented server. The installer includes the local server. You need Node.js only if you [run from source](../README.md#run-from-source). Exchange trading fees and funding can still apply.

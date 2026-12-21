@@ -41,3 +41,5 @@ In Schizo, **Limit chaser** changes how each slice follows the bid or ask. The s
 3. Read the [local risk controls](RISK.md) before relying on a position limit or loss threshold. Local monitoring requires a running, connected app.
 
 For comparisons covering **Schizo’s web terminal**, see [Tealstreet and Schizo](https://schizo.pro/compare/tealstreet) and [Insilico Terminal and Schizo](https://schizo.pro/compare/insilico-terminal).
+
+Use the [comparison worksheet](https://schizo.pro/compare#worksheet) to check each terminal against the same six requirements. Record which edition you tried in your saved copy. Leave any feature you could not verify unchecked.
