@@ -35,7 +35,7 @@ Choose the account, enter a positive whole number under **Maximum open positions
 - Reducing or closing remains available. Spot balances do not occupy slots. Lowering the cap does not automatically close excess positions.
 - Wait for positions and orders to finish loading. The terminal needs both to check capacity.
 
-**OKX example** — With a limit of one and a BTC long open in hedge mode, a new short needs a second slot. A reduce-only sale against the long remains available. Check the position side before submitting. During a daily protection close, the adapter uses the exchange’s contract count for that side. [Check your OKX connection](CONNECTIONS.md#okx).
+**OKX and BloFin example** — With a limit of one and a BTC long open in hedge mode, a new short needs a second slot. A reduce-only sale against the long remains available. Check the position side before submitting. During a daily protection close, the adapter uses the exchange’s contract count for that side. [Check your OKX connection](CONNECTIONS.md#okx).
 
 ## Market filters and focus
 

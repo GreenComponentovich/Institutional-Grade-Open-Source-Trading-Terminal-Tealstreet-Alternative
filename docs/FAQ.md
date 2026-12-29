@@ -28,7 +28,7 @@ You can open your local profile, arrange the workspace and review previously imp
 
 ## Can I import trades without granting trading permission?
 
-Yes. Use **Journal → Connections** with a dedicated read-only key for Bybit linear or inverse closes, Binance USDⓈ-M Futures or [fully closed OKX positions](JOURNAL.md#okx-positions-and-fills). Hyperliquid and Lighter support trading but have no Journal history reader in v0.6.6. [Check the connection guide](CONNECTIONS.md#choose-the-least-access-you-need).
+Yes. Use **Journal → Connections** with a dedicated read-only key for Bybit linear or inverse closes, Binance USDⓈ-M Futures, [BloFin USDT perpetuals](JOURNAL.md#blofin-positions-and-fills) or [fully closed OKX positions](JOURNAL.md#okx-positions-and-fills). Hyperliquid and Lighter support trading but have no Journal history reader in v0.6.7. [Check the connection guide](CONNECTIONS.md#choose-the-least-access-you-need).
 
 ## Is OKX Demo the same as the browser demo?
 

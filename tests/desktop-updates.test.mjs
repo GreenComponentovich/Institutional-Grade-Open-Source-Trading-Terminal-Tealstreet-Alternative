@@ -51,10 +51,10 @@ test('only the local workspace can open the native update menu and settings surv
   assert.equal(JSON.parse(await fs.readFile(path.join(dir,'updates','settings.json'),'utf8')).automatic,false);
   window.emit('closed');assert.equal(initial,null);assert.equal(ipcMain.listenerCount('schizo-chrome:update-menu'),0);
 });
-test('local connector catalogue keeps disabled entries searchable and separates the four enabled exchanges',()=>{
-  const keys=['kraken','what','lighter','hyperliquid','bybit','binance','backpack','mode'];
+test('local connector catalogue keeps disabled entries searchable and separates the six enabled exchanges',()=>{
+  const keys=['blofin','okx','kraken','what','lighter','hyperliquid','bybit','binance','backpack','mode'];
   const items=prioritizeIntegratedExchanges(keys.map(key=>({key})),enabledExchanges);
-  assert.deepEqual(items.slice(0,4).map(i=>i.key),['bybit','binance','hyperliquid','lighter']);
+  assert.deepEqual(items.slice(0,6).map(i=>i.key),['bybit','binance','hyperliquid','lighter','okx','blofin']);
   assert.equal(items.length,keys.length);
   const React={createElement:(tag,props,...children)=>({tag,props,children})};
   const preview=exchangeTile(React,{name:'Kraken',connectable:false});
