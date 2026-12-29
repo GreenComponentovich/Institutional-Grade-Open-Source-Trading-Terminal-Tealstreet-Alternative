@@ -4,7 +4,7 @@
 
 [![Latest version](https://img.shields.io/github/v/release/GreenComponentovich/Institutional-Grade-Open-Source-Trading-Terminal-Tealstreet-Alternative?style=flat&labelColor=17252e&label=release&color=37d5b3)](https://github.com/GreenComponentovich/Institutional-Grade-Open-Source-Trading-Terminal-Tealstreet-Alternative/releases/latest) [![Release asset downloads](https://img.shields.io/github/downloads/GreenComponentovich/Institutional-Grade-Open-Source-Trading-Terminal-Tealstreet-Alternative/total?style=flat&labelColor=17252e&label=asset%20downloads&color=86c9ff)](https://github.com/GreenComponentovich/Institutional-Grade-Open-Source-Trading-Terminal-Tealstreet-Alternative/releases) [![AGPL-3.0 license](https://img.shields.io/badge/license-AGPL--3.0-ae9bf4?style=flat&labelColor=17252e)](LICENSE) [![Desktop builds](https://img.shields.io/github/actions/workflow/status/GreenComponentovich/Institutional-Grade-Open-Source-Trading-Terminal-Tealstreet-Alternative/desktop.yml?branch=main&style=flat&labelColor=17252e&label=build)](https://github.com/GreenComponentovich/Institutional-Grade-Open-Source-Trading-Terminal-Tealstreet-Alternative/actions/workflows/desktop.yml) [![Installer launch tests](https://img.shields.io/github/actions/workflow/status/GreenComponentovich/Institutional-Grade-Open-Source-Trading-Terminal-Tealstreet-Alternative/verify-downloads.yml?branch=main&style=flat&labelColor=17252e&label=launch%20tests)](https://github.com/GreenComponentovich/Institutional-Grade-Open-Source-Trading-Terminal-Tealstreet-Alternative/actions/workflows/verify-downloads.yml)
 
-**Schizo Terminal Local** is an open-source crypto trading terminal for Windows, macOS and Linux. Watch order flow, place orders on Bybit, Binance, Hyperliquid or Lighter, and review trades in a built-in journal. The desktop app runs on your computer without a Schizo account, Auth0 or a VPS.
+**Schizo Terminal Local** is an open-source crypto trading terminal for Windows, macOS and Linux. Watch order flow, place orders on Bybit, Binance, OKX, Hyperliquid or Lighter, and review trades in a built-in journal. The desktop app runs on your computer without a Schizo account, Auth0 or a VPS.
 
 **Try it without keys.** The [browser demo](https://schizo.pro/demo) simulates orders. On desktop, you can watch public markets or [review 126 fictional trades](docs/JOURNAL.md) before connecting an exchange. A connected desktop account with trading permissions can place real orders.
 
@@ -77,6 +77,7 @@ Trading access and Journal imports are separate. Select an exchange for its conn
 | --- | --- | --- | --- |
 | [**Bybit**](docs/CONNECTIONS.md#bybit) | Linear and inverse | Optional, fully funded | Linear and inverse closes |
 | [**Binance**](docs/CONNECTIONS.md#binance) | USDⓈ-M Futures, with Standard or Portfolio Margin detection | Separate Spot connection | USDⓈ-M Futures |
+| [**OKX**](docs/CONNECTIONS.md#okx) | Cross-margin swaps and eligible EU X-Perps, including separate Demo connections | Unavailable | Closed positions and matching fills |
 | [**Hyperliquid**](docs/CONNECTIONS.md#hyperliquid) | Perpetuals | Optional | Unavailable |
 | [**Lighter**](docs/CONNECTIONS.md#lighter) | Perpetuals | Unavailable | Unavailable |
 
@@ -133,7 +134,7 @@ A **Chaser** follows the best bid or ask with a post-only limit order. For examp
 - **Chase each TWAP slice** with **Place Order → TWAP → Child order type → Limit chaser**.
 - **Monitor progress** in **Chasers**. Check **Open Orders** and **Fills** for the exchange result.
 
-Schizo Terminal Local v0.6.5 enables chasing on Bybit, Binance and Hyperliquid perpetual markets. The Hyperliquid Spot and Lighter connectors disable it. Availability also depends on the instrument and account. Keep the terminal connected while chasing. If it stops, check the exchange for any remaining order.
+Schizo Terminal Local v0.6.6 enables chasing on Bybit, Binance, OKX and Hyperliquid perpetual markets. The Hyperliquid Spot and Lighter connectors disable it. Availability also depends on the instrument and account. Keep the terminal connected while chasing. If it stops, check the exchange for any remaining order.
 
 ## Risk controls
 
