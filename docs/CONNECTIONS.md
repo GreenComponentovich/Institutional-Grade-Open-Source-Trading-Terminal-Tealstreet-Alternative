@@ -11,7 +11,7 @@
 | Import Bybit, OKX or Binance futures history | **Journal → Connections → Connect a read-only key** | Dedicated read-only HMAC key with history access |
 | Trade through the desktop app | **API Keys → Add Account** | Account reads and order permissions for the product you use |
 
-For Bybit and Binance, create a separate key for this installation. Keep withdrawal and transfer permissions disabled. Enable trading only if you intend to submit real orders. [Binance explains the permission types and IP restrictions](https://www.binance.com/en/academy/articles/what-are-api-keys-and-security-types).
+For Bybit, Binance and OKX, create a separate key for this installation. Keep withdrawal and transfer permissions disabled. Enable trading only if you intend to submit real orders. [Binance explains the permission types and IP restrictions](https://www.binance.com/en/academy/articles/what-are-api-keys-and-security-types).
 
 **A separate Journal key is useful even if you already trade.** The Journal checks dedicated keys for read-only access. Selecting an existing trading connection in the Journal leaves that key’s original permissions intact.
 
@@ -50,11 +50,21 @@ Select **Futures** for USDⓈ-M contracts. The terminal checks for Standard Futu
 
 ### OKX
 
-Choose **OKX** for global accounts or **OKX EU** for European accounts. Choose the matching **Demo** variant for simulated trading. These use separate API keys. US and Australian accounts require a different endpoint and are outside this connector's scope.
+Schizo Terminal Local v0.6.6 supports cross-margin swaps and eligible EU X-Perps. An X-Perp has an expiry date. Check the instrument details before using it. OKX Spot, options, conventional futures and the separate US and Australian endpoints are outside this connection’s scope.
 
-Enter the API key, secret and OKX API passphrase. Use Read for Journal imports. Only enable Trade for order entry and keep withdrawals disabled. Check the account mode, margin and available contracts before trading. The ticket opens cross-margin swaps and eligible EU X-Perps. Risk uses the exchange contract count to close positions. New orders use independent client IDs without a broker tag.
+| Account registration | Live key | Demo Trading key |
+| --- | --- | --- |
+| Global OKX | OKX | OKX Demo |
+| OKX Europe | OKX EU | OKX EU Demo |
 
-Start with a Demo key. Check balances and the position side, then compare a completed trade against OKX position history. The Journal imports up to 89 days and keeps earlier imports on this device. [OKX API reference](https://www.okx.com/docs-v5/en/)
+1. Create a key in the matching OKX environment. Demo Trading has its own keys. Enable Read and add Trade only for order entry and management. Keep withdrawals disabled.
+2. In **API Keys → Add Account**, select the entry above. Give it a distinct name and supply the API key, secret and API passphrase you chose when creating the key.
+3. Compare a private balance and the position side with the same account in OKX. If only public prices load, check the region, environment, passphrase and IP restrictions.
+4. In a split layout, check which account and instrument the selected chart controls. Confirm the size unit in Place Order. Dragging a supported TP/SL line requests an amendment to the selected leg. Check the trigger and both protective levels at OKX before repeating a change.
+
+The connector generates client order IDs without a broker tag. [Risk](RISK.md#position-cap) tracks hedge sides separately. For [Journal imports](JOURNAL.md#okx-positions-and-fills), use a separate read-only key or select an existing saved account. Revoke the key in OKX API management to remove its access.
+
+[OKX setup and troubleshooting](https://schizo.pro/docs/okx) · [OKX API reference](https://www.okx.com/docs-v5/en/) · [OKX Europe on X-Perps](https://www.okx.com/en-eu/help/okx-x-perps-eea-what-are-expiry-perps)
 
 ### Hyperliquid
 

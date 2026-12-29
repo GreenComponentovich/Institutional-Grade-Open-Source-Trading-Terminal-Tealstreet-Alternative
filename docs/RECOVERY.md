@@ -61,7 +61,7 @@ If the app reports **Cannot decrypt local state**, stop and preserve the current
 | Network error or HTTP 403 | Identify the endpoint and whether public data also fails. Check service availability, account eligibility and the local connection. For signed requests, check the key’s environment, permissions, IP restrictions and system clock. A generic network message alone cannot identify the cause. |
 | Order status unknown | Check the exchange’s orders, fills and positions before retrying. A timeout can occur after acceptance. |
 | Top 50 or Top 100 is empty | Open Risk and check the ranking timestamp. New crypto entries pause if the rankings are unavailable or stale. See [market filters](RISK.md#market-filters-and-focus). |
-| No trades in the Journal | Exit sample mode. Check the selected connection, history permissions, date range and filters. Bybit and Binance USD-M are the available history providers. |
+| No trades in the Journal | Exit sample mode. Check the selected connection, history permissions, date range and filters. Supported imports include Bybit derivatives, Binance USDⓈ-M Futures and [fully closed OKX swaps and eligible EU X-Perps](JOURNAL.md#okx-positions-and-fills). For OKX, also check the passphrase, region and Demo setting. |
 | No update button | Check the version beside **Window**. Widen the window to reveal the toolbar. On v0.6.4 or earlier, install the latest package manually once. Source checkouts update through Git. |
 | Update verification failed | Keep the current installation. Check connectivity and the release status. Retry later. Never install a file that failed verification. |
 

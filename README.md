@@ -81,6 +81,8 @@ Trading access and Journal imports are separate. Select an exchange for its conn
 | [**Hyperliquid**](docs/CONNECTIONS.md#hyperliquid) | Perpetuals | Optional | Unavailable |
 | [**Lighter**](docs/CONNECTIONS.md#lighter) | Perpetuals | Unavailable | Unavailable |
 
+**Using OKX?** [Choose the right OKX connection](https://schizo.pro/exchanges/okx) for your region and live or Demo account. The [setup guide](docs/CONNECTIONS.md#okx) covers API permissions and chart orders. See [how four contracts and two exits become one Journal trade](https://schizo.pro/guides/okx-contract-size-and-fills).
+
 The table describes the connectors in this edition. Available instruments and actions depend on your exchange, region, account mode and key permissions. Grey entries marked **In development** cannot take credentials or place orders through the picker.
 
 [Key permissions and IP restrictions](docs/CONNECTIONS.md) · [Where your data goes](docs/CONNECTIONS.md#where-does-the-desktop-app-send-data)
