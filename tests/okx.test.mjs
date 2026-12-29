@@ -19,7 +19,7 @@ function walk(n){
   for(const x of n.body.body)if(x.value)methods[kind+'_'+x.key.name]=source.slice(x.value.start,x.value.end);
  }
  if(n.type==='ClassProperty'&&n.value)methods[n.key.name]=source.slice(n.value.start,n.value.end);
- if(n.type==='VariableDeclarator'&&n.init&&['U','eu','em','eI','G','N','_','q','B','K','z','ev'].includes(n.id.name)&&!variables[n.id.name])variables[n.id.name]=source.slice(n.init.start,n.init.end);
+ if(n.type==='VariableDeclarator'&&n.init&&['V','U','eu','em','eI','G','N','_','q','B','K','z','ev'].includes(n.id.name)&&!variables[n.id.name])variables[n.id.name]=source.slice(n.init.start,n.init.end);
  for(const v of Object.values(n))if(Array.isArray(v))v.forEach(walk);else if(v?.type)walk(v);
 }
 walk(parse(source));
@@ -207,6 +207,10 @@ test('OKX socket URLs stay inside the selected region and environment and privat
 
 test('OKX depth snapshots and deltas use ctVal instead of lotSz, including inverse conversions',()=>{
  const {exchange,context}=adapter();
+ const shared=readFileSync(new URL('../public/_next/static/immutable/chunks/2p-dk1feu_tkm.js',import.meta.url),'utf8');
+ const at=shared.indexOf('eI=({data:e,groupSize'),end=shared.indexOf(',eL=',at);
+ assert.ok(at>0&&end>at);
+ const group=vm.runInNewContext('('+shared.slice(at+3,end)+')',{es:{roundToDefaultPrecision:n=>n},eo:{roundDownToMultiple:Math.floor},en:{roundUpToMultiple:Math.ceil}});
  context.ey={calcOrderBookTotal(){}};
  context.ef={updateOrderBook:(book,side,row)=>{book[side]=[row];}};
  for(const inverse of [false,true]){
@@ -216,9 +220,14 @@ test('OKX depth snapshots and deltas use ctVal instead of lotSz, including inver
   exchange.bindFixture('public_listenOrderBook',socket)('BTCUSDT',b=>book=b);
   const [apply]=socket.messageHandlers['books.BTC-USDT-SWAP'];
   apply({action:'snapshot',data:[{bids:[['40000','2']],asks:[['40010','4']]}]});
-  assert.equal(book.bids[0].amount,inverse?.005:.2);
+  const displayed=convertTo=>group({market:m,data:[book.bids[0],{price:39999,amount:1}],side:'bids',maxGroups:1,groupSize:1,convertTo})[0].amount;
+  assert.equal(book.bids[0].amount,2);
+  assert.equal(displayed('base'),inverse?.005:.2);
+  assert.equal(displayed('quote'),inverse?200:8000);
   apply({action:'update',data:[{bids:[['40000','4']],asks:[]}]});
-  assert.equal(book.bids[0].amount,inverse?.01:.4);
+  assert.equal(book.bids[0].amount,4);
+  assert.equal(displayed('base'),inverse?.01:.4);
+  assert.equal(displayed('quote'),inverse?400:16000);
  }
 });
 test('OKX scaled batches, hedge exits, conditional, TP and SL route to the correct endpoints',async()=>{
@@ -235,4 +244,41 @@ test('OKX scaled batches, hedge exits, conditional, TP and SL route to the corre
  assert.equal(paths.at(-1),'/api/v5/trade/amend-algos');assert.equal(sent.at(-1).newTriggerPx,'39850');
  await exchange.cancelOrders([{...base,id:'321_sl',type:'sl'}]);assert.deepEqual(sent.at(-1),[{instId:market.id,algoId:'321'}]);
  assert.equal(paths.at(-1),'/api/v5/trade/cancel-algos');
+});
+
+test('OKX terminal history pages by exclusive uTime, ignores partial closures and uses the selected account and settlement currency',async()=>{
+ const {exchange,context}=adapter('okxeudemo'),requests=[];
+ context.j=Number;context.d.PositionSide={Short:'short',Long:'long'};
+ context.V=vm.runInNewContext('('+variables.V+')',context);
+ exchange.name='okxeudemo';
+ exchange.getInstrumentTypes=()=>['SWAP','FUTURES'];
+ exchange.getMarketInstrumentType=m=>m.info.instType||'SWAP';
+ const future={...market,id:'OTHERS-XPERP',symbol:'OTHERSXPERP',quote:'USDT',info:{instType:'FUTURES',settleCcy:'USDT'}};
+ exchange.store.marketsById[future.id]=future;
+ exchange.store.marketsBySymbol[future.symbol]=future;
+ exchange.store.marketsById[market.id]={...market,quote:'USDT'};
+ const close={instId:market.id,type:'2',cTime:instant-10000,uTime:instant-10,posId:'101',direction:'long',openAvgPx:'49900',closeAvgPx:'50000',closeTotalPos:'2',realizedPnl:'1.5',fee:'-0.5'};
+ exchange.xhr.get=async (url,{params})=>{
+  assert.equal(url,'/api/v5/account/positions-history');requests.push(params);
+  return {data:{code:'0',data:params.instType==='FUTURES'?[{...close,instId:future.id,type:'6'}]:requests.length===1?[close,...Array(99).fill({...close,type:'1'})]:[{...close,posId:'102',uTime:instant-11,type:'3'},{...close,type:'4'},{...close,type:'5'}]}};
+ };
+ for(const key of ['fetchClosedPositionRows','fetchClosedPnl'])exchange[key]=exchange.bindFixture(key,exchange);
+ const opts={accountName:'test',from:instant-20000,to:instant},rows=await exchange.fetchClosedPnl(opts);
+ assert.equal(rows.length,3);assert.equal(rows[0].realizedPnl,1.5);assert.equal(rows[0].unrealizedPnl,0);
+ assert.equal(rows[0].account,'test');assert.equal(rows[0].currency,'USDT');assert.equal(rows[0].totalSize,.02);
+ assert.equal(rows[2].closedTime,instant-11);assert.equal(rows[1].symbol,future.symbol);
+ assert.equal(requests[1].after,String(instant-10));assert.equal(requests[2].instType,'FUTURES');
+ await exchange.fetchClosedPnl({...opts,symbol:future.symbol});assert.equal(requests[3].instId,future.id);
+ exchange.isPublicDataOnly=true;assert.equal((await exchange.fetchClosedPnl(opts)).length,0);assert.equal(requests.length,4);
+});
+test('OKX chart fill reader stays on the active account and never falls back to a hosted history API',async()=>{
+ const file='27sxjtkqju47w.js',raw=readFileSync(new URL('../public/_next/static/immutable/chunks/'+file,import.meta.url),'utf8'),source=patchTerminalFeatures(raw,file);
+ const start=source.indexOf('okxAccount=name=>'),end=source.indexOf(';e.s(["readHistoricalFills"',start);
+ assert.ok(start>0&&end>start);
+ const calls=[],direct={name:'okxdemo',fetchHistoricalFills:async opts=>{calls.push(opts);return [{id:'fill'}]}};
+ const read=vm.runInNewContext('(()=>{let '+source.slice(start,end)+';return o})()',{e:{i:id=>{assert.equal(id,670643);return {exchangeAccountController:{getExchange:a=>a==='test'?direct:null}}}}});
+ const opts={account:'test',exchange:'okxdemo',symbol:'BTCUSDT'};
+ assert.equal((await read(opts))[0].id,'fill');assert.equal(calls[0].symbol,opts.symbol);
+ for(const patch of [{account:'unknown'},{exchange:'okx'},{symbol:''}])assert.equal((await read({...opts,...patch})).length,0);
+ direct.isPublicDataOnly=true;assert.equal((await read(opts)).length,0);assert.equal(calls.length,1);
 });
