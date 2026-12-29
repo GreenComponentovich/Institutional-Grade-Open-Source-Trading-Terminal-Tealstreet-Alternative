@@ -15,7 +15,7 @@ jobs:
         include:
           - runner: windows-latest
             asset: Windows-x64.exe
-          - runner: macos-15
+          - runner: macos-26
             asset: macOS-arm64.dmg
           - runner: macos-15-intel
             asset: macOS-x64.dmg
