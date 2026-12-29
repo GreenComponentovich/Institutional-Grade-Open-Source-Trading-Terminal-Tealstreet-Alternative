@@ -2,7 +2,7 @@
 
 [Download the desktop app](../README.md#download-schizo-terminal-local) · [Exchange coverage](../README.md#exchange-integrations) · [Journal backups](RECOVERY.md#export-and-restore-journal-data)
 
-You can inspect fills, fees and planned risk without connecting an exchange. The Journal in v0.6.5 includes 126 fictional trades across six markets. The dates move with the day you start the sample. The amounts below come from the [sample generator](../public/journal-sample.mjs) and illustrate the calculations.
+You can inspect fills, fees and planned risk without connecting an exchange. The sample Journal includes 126 fictional trades across six markets. The dates move with the day you start the sample. The amounts below come from the [sample generator](../public/journal-sample.mjs) and illustrate the calculations.
 
 ## Trace a BTCUSDT short from entry to exit
 
@@ -43,5 +43,15 @@ The sample has 40 losses and no breakeven trades. Breakeven trades count in the 
 ## Use your own exchange history
 
 Choose **Exit sample**, then **Journal → Connections → Connect a read-only key**. The desktop Journal imports Bybit linear and inverse closes, Binance USDⓈ-M Futures history and fully closed OKX swaps and eligible EU X-Perps. For a first check, match a single close against the exchange using the symbol, time, settlement currency and reported costs.
+
+## OKX positions and fills
+
+Choose **OKX** or **OKX EU** and the matching environment in Journal. An import covers up to 89 days of fully closed swaps and eligible EU X-Perps. Earlier imports stay on this device. A partial exit alone does not create a completed record.
+
+- Match the instrument, position side, time and settlement currency to OKX position history. The reported realized P&L already includes fees, funding and applicable adjustments.
+- The importer checks that the entry and exit fills both match the closed quantity. It omits ambiguous markers, for example when the first fill predates the import window or a reversal combines a close and a new entry.
+- If you see no trades, check the [account region and Demo setting](CONNECTIONS.md#okx), Read permission, date range and filters. A dedicated Journal key must be read-only.
+
+[Worked example with two exits](https://schizo.pro/guides/okx-contract-size-and-fills) · [History reader](../public/journal-okx.mjs) · [Position matching](../public/journal-okx-model.mjs)
 
 [Connection guide](CONNECTIONS.md) · [How to read trading journal P&L](https://schizo.pro/guides/trading-journal-pnl-explained) · [Back to the README](../README.md)

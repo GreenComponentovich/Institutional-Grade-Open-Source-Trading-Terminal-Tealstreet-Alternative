@@ -28,7 +28,11 @@ You can open your local profile, arrange the workspace and review previously imp
 
 ## Can I import trades without granting trading permission?
 
-Yes. Use **Journal → Connections** with a dedicated read-only key for Bybit linear or inverse closes or Binance USDⓈ-M Futures. Hyperliquid and Lighter support trading but have no Journal history reader in v0.6.5. [Check the connection guide](CONNECTIONS.md#choose-the-least-access-you-need).
+Yes. Use **Journal → Connections** with a dedicated read-only key for Bybit linear or inverse closes, Binance USDⓈ-M Futures or [fully closed OKX positions](JOURNAL.md#okx-positions-and-fills). Hyperliquid and Lighter support trading but have no Journal history reader in v0.6.6. [Check the connection guide](CONNECTIONS.md#choose-the-least-access-you-need).
+
+## Is OKX Demo the same as the browser demo?
+
+No. The [browser demo](https://schizo.pro/demo) simulates fills without credentials. **OKX Demo** and **OKX EU Demo** connect to the exchange’s simulated environment and need a matching Demo Trading API key, secret and passphrase. [Check the four OKX choices](CONNECTIONS.md#okx).
 
 ## What happens to open orders if I quit?
 

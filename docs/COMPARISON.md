@@ -2,7 +2,9 @@
 
 If you are looking for a Tealstreet or Insilico Terminal alternative, compare how you manage credentials, follow moving quotes and run scheduled orders when your computer is off.
 
-This comparison covers [Schizo Terminal Local v0.6.5](https://github.com/GreenComponentovich/Institutional-Grade-Open-Source-Trading-Terminal-Tealstreet-Alternative/releases/tag/v0.6.5) and the vendors’ documentation reviewed on 20 December 2026. Schizo Terminal Local is the desktop project in this repository. The hosted Schizo workspace has a separate sign-in.
+This comparison covers [Schizo Terminal Local v0.6.6](https://github.com/GreenComponentovich/Institutional-Grade-Open-Source-Trading-Terminal-Tealstreet-Alternative/releases/tag/v0.6.6) and the vendors’ documentation reviewed on 20 December 2026. Schizo Terminal Local is the desktop project in this repository. The hosted Schizo workspace has a separate sign-in.
+
+For an OKX account, start with [product coverage](https://schizo.pro/exchanges/okx). Local distinguishes global and EU connections, live and Demo credentials, and [fully closed derivatives history](JOURNAL.md#okx-positions-and-fills). Compare the exact product and region when evaluating other terminals.
 
 ## Moving between computers
 
@@ -42,4 +44,4 @@ In Schizo, **Limit chaser** changes how each slice follows the bid or ask. The s
 
 For comparisons covering **Schizo’s web terminal**, see [Tealstreet and Schizo](https://schizo.pro/compare/tealstreet) and [Insilico Terminal and Schizo](https://schizo.pro/compare/insilico-terminal).
 
-Use the [comparison worksheet](https://schizo.pro/compare#worksheet) to check each terminal against the same six requirements. Record which edition you tried in your saved copy. Leave any feature you could not verify unchecked.
+Use the [side-by-side comparison](https://schizo.pro/compare#worksheet) to compare documented workflows and download the table with source links.
