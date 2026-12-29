@@ -42,7 +42,11 @@ The sample has 40 losses and no breakeven trades. Breakeven trades count in the 
 
 ## Use your own exchange history
 
-Choose **Exit sample**, then **Journal → Connections → Connect a read-only key**. The desktop Journal imports Bybit linear and inverse closes, Binance USDⓈ-M Futures history and fully closed OKX swaps and eligible EU X-Perps. For a first check, match a single close against the exchange using the symbol, time, settlement currency and reported costs.
+Choose **Exit sample**, then **Journal → Connections → Connect a read-only key**. The desktop Journal imports Bybit linear and inverse closes, Binance USDⓈ-M Futures history, BloFin USDT perpetuals and fully closed OKX swaps and eligible EU X-Perps. For a first check, match a single close against the exchange using the symbol, time, settlement currency and reported costs.
+
+## BloFin positions and fills
+
+Choose a saved BloFin connection or add a read-only key, secret and API passphrase. Match Demo or Mainnet to the key. The [BloFin reader](../public/journal-blofin.mjs) imports closed USDT perpetuals, including liquidations and ADL, and converts contract counts using the instrument value. It keeps the reported realized P&L and shows fees separately. Partial position snapshots are excluded. Chart markers require matching fills for the whole trade. A missing or delisted contract may be excluded from the import.
 
 ## OKX positions and fills
 

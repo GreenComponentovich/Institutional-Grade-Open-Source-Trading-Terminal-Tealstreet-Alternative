@@ -11,11 +11,12 @@ export function createRiskEngine(exchange,account,emit,env=globalThis,tools=crea
  const isBlocked=symbol=>{const c=coin(symbol);return !!policy&&tools.marketActive(policy,now())&&(policy.focus===true&&!(policy.focusCoins??['BTC','ETH']).includes(c)||(policy.blocked??[]).some(v=>v===c||v===String(symbol).toUpperCase()));};
  const exposure=()=>/spot$/i.test(exchange.name??exchange._exchangeName??'')?[]:exchange.store?.positions?.filter(p=>Number(p.contracts)>0&&!exchange.store?.marketsBySymbol?.[p.symbol]?.isSpot)??[];
  const okx=/^okx(?:eu)?(?:demo)?$/i.test(exchange.name??exchange._exchangeName??'');
- // OKX reports base exposure in contracts but its order size is a count of native contracts.
+ const blofin=String(exchange.name??exchange._exchangeName).toLowerCase()==='blofin';
+ // OKX and BloFin report base exposure in contracts but its order size is a count of native contracts.
  const closeAmount=p=>{
-  if(okx){
-   const size=Number(p.extra?.contractsNative??Math.abs(Number(p.info?.pos)));
-   if(!Number.isFinite(size)||size<=0)throw Error('Missing OKX contract quantity. Refresh positions before closing.');
+  if(okx||blofin){
+   const size=Number(p.extra?.contractsNative??Math.abs(Number(blofin?p.info?.positions:p.info?.pos)));
+   if(!Number.isFinite(size)||size<=0)throw Error('Missing '+(blofin?'BloFin':'OKX')+' contract quantity. Refresh positions before closing.');
    return size;
   }
   return typeof exchange.getRiskCloseAmount==='function'?exchange.getRiskCloseAmount(p):Number(p.contracts);
@@ -26,7 +27,7 @@ export function createRiskEngine(exchange,account,emit,env=globalThis,tools=crea
  const access=()=>readAccess?readAccess():policy;
  const cap=()=>{const limits=access()?.positionLimits;return Object.hasOwn(limits??{},account)?limits[account]:null;};
  function positionKey(item){
-  const hedged=okx&&(['hedge','hedged','long_short_mode'].includes(exchange._accountPositionMode)||['long','short'].includes(item.info?.posSide))||item.positionMode==='hedge'||item.positionMode==='hedged'||Number(item.positionIdx)>0||exchange.store?.positions?.some(p=>p.symbol===item.symbol&&['hedge','hedged'].includes(p.positionMode));
+  const hedged=(okx||blofin)&&(['hedge','hedged','long_short_mode'].includes(exchange._accountPositionMode)||['long','short'].includes(item.info?.posSide??item.info?.positionSide))||item.positionMode==='hedge'||item.positionMode==='hedged'||Number(item.positionIdx)>0||exchange.store?.positions?.some(p=>p.symbol===item.symbol&&['hedge','hedged'].includes(p.positionMode));
   const direction=Number(item.positionIdx)===1?'long':Number(item.positionIdx)===2?'short':['buy','long'].includes(String(item.side).toLowerCase())?'long':'short';
   return item.symbol+(hedged?':'+direction:'');
  }

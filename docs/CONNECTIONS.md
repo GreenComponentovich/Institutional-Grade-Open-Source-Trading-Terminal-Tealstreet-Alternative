@@ -8,10 +8,10 @@
 | --- | --- | --- |
 | Watch prices, charts, trades or depth | **Trade** | No API key |
 | Practice submitting orders | [Browser demo](https://schizo.pro/demo) | Simulated account |
-| Import Bybit, OKX or Binance futures history | **Journal → Connections → Connect a read-only key** | Dedicated read-only HMAC key with history access |
+| Import Bybit, OKX, BloFin or Binance futures history | **Journal → Connections → Connect a read-only key** | Dedicated read-only HMAC key with history access |
 | Trade through the desktop app | **API Keys → Add Account** | Account reads and order permissions for the product you use |
 
-For Bybit, Binance and OKX, create a separate key for this installation. Keep withdrawal and transfer permissions disabled. Enable trading only if you intend to submit real orders. [Binance explains the permission types and IP restrictions](https://www.binance.com/en/academy/articles/what-are-api-keys-and-security-types).
+For Bybit, Binance, BloFin and OKX, create a separate key for this installation. Keep withdrawal and transfer permissions disabled. Enable trading only if you intend to submit real orders. [Binance explains the permission types and IP restrictions](https://www.binance.com/en/academy/articles/what-are-api-keys-and-security-types).
 
 **A separate Journal key is useful even if you already trade.** The Journal checks dedicated keys for read-only access. Selecting an existing trading connection in the Journal leaves that key’s original permissions intact.
 
@@ -23,7 +23,7 @@ Schizo Terminal Local starts its own [server](../server.mjs) on `127.0.0.1:4364`
 | --- | --- |
 | Save a local profile | The app writes encrypted state to the desktop profile. The [storage code](../lib/store.mjs) shows how it handles the key on each OS. |
 | Open a public chart | The data provider receives market data requests. You can request prices without giving the app a trading key. |
-| Import account history | The Journal requests private records from the selected exchange. [Supported history readers](../public/journal-providers.mjs) cover Bybit, Binance and OKX. |
+| Import account history | The Journal requests private records from the selected exchange. [Supported history readers](../public/journal-providers.mjs) cover Bybit, Binance, BloFin and OKX. |
 | Submit an exchange order | The local gateway sends an authenticated request through your computer’s network. The exchange decides whether to accept it. |
 | Check for an update | The [desktop updater](../electron/desktop-updates.cjs) checks GitHub for a release. You can disable automatic checks in **Updates**. |
 
@@ -47,6 +47,17 @@ A VPN, another network or a changing ISP address can change the outbound IP. If 
 ### Binance
 
 Select **Futures** for USDⓈ-M contracts. The terminal checks for Standard Futures or Portfolio Margin without changing your account mode. Use the separate **Spot** connection for Spot trading. For Journal history, choose **Binance USD-M Futures**. A Spot-only key cannot supply futures history.
+
+### BloFin
+
+1. Choose **API Keys → BloFin**. The connector covers linear USDT perpetuals. Use one-way or hedge mode with Multi-Position turned off.
+2. Select **Testnet** for BloFin Demo Trading and use Demo credentials. Leave it off for live credentials. Save each environment under a different name.
+3. Enter the API key, secret and API passphrase. A dedicated [Journal connection](JOURNAL.md#blofin-positions-and-fills) requires read-only permission. Trading needs trading permission. Leave withdrawals disabled.
+4. Check the account, symbol, margin mode and size before submitting. The API uses contracts. The position and Journal show base quantity. Check the contract value for each instrument.
+
+The connector amends eligible limit, trigger and protective orders in place. If an amendment or batch fails, check the orders at BloFin before retrying. No broker ID is attached. Tests cover public feeds and simulated private responses. No exchange-side fill is implied.
+
+[API reference](https://docs.blofin.com/index.html) · [Order tests](../tests/blofin.test.mjs)
 
 ### OKX
 

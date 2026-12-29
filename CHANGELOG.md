@@ -2,6 +2,15 @@
 
 [Download the latest stable build](https://github.com/GreenComponentovich/Institutional-Grade-Open-Source-Trading-Terminal-Tealstreet-Alternative/releases/latest) · [Installation and checksums](README.md#download-schizo-terminal-local) · [Back up a profile](docs/RECOVERY.md)
 
+## v0.6.7
+
+- Connect [BloFin](docs/CONNECTIONS.md#blofin) USDT perpetuals with separate live and Demo credentials, chart orders, position limits and read-only Journal imports. No broker ID is sent.
+- The automated checks exercise simulated order responses and do not place trades.
+
+## v0.6.6
+
+- Added OKX and OKX EU connections, Demo environments, Risk controls and Journal history.
+
 ## [v0.6.5](https://github.com/GreenComponentovich/Institutional-Grade-Open-Source-Trading-Terminal-Tealstreet-Alternative/releases/tag/v0.6.5) - 18 December 2026
 
 - Find the installed version beside **Window**. The **Updates** icon highlights available releases. The app checks at launch and every 12 hours by default. Automatic downloads are optional and installation requires confirmation.
