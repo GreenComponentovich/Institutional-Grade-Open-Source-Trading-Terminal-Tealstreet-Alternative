@@ -15,7 +15,7 @@ export function createRiskPolicyTools(classify=typeof marketAssetClass==='functi
   const cutoff=policy?.top50Only?50:policy?.top100Only?100:0;
   if(!cutoff&&!policy?.hideLegacy)return '';
   const info=market?.info??{};
-  const exchange=venue||market?.exchange||(info.symbolType!=null?'bybit':info.underlyingType?'binance':'');
+  const exchange=venue||market?.exchange||(info.symbolType!=null?'bybit':info.underlyingType?'binance':info.instCategory!=null?'okx':'');
   const type=classify(market,exchange)||market?.assetClass;
   if(type&&type!=='Crypto')return policy.hideLegacy?'Legacy markets are disabled in Risk.':'';
   if(!cutoff)return '';

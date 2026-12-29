@@ -42,6 +42,6 @@ The sample has 40 losses and no breakeven trades. Breakeven trades count in the 
 
 ## Use your own exchange history
 
-Choose **Exit sample**, then **Journal → Connections → Connect a read-only key**. The desktop Journal imports Bybit linear and inverse closes and Binance USDⓈ-M Futures history. For a first check, match a single close against the exchange using the symbol, time, settlement currency and reported costs.
+Choose **Exit sample**, then **Journal → Connections → Connect a read-only key**. The desktop Journal imports Bybit linear and inverse closes, Binance USDⓈ-M Futures history and fully closed OKX swaps and eligible EU X-Perps. For a first check, match a single close against the exchange using the symbol, time, settlement currency and reported costs.
 
 [Connection guide](CONNECTIONS.md) · [How to read trading journal P&L](https://schizo.pro/guides/trading-journal-pnl-explained) · [Back to the README](../README.md)

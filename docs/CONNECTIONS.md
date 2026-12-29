@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | Watch prices, charts, trades or depth | **Trade** | No API key |
 | Practice submitting orders | [Browser demo](https://schizo.pro/demo) | Simulated account |
-| Import Bybit or Binance futures history | **Journal → Connections → Connect a read-only key** | Dedicated read-only HMAC key with history access |
+| Import Bybit, OKX or Binance futures history | **Journal → Connections → Connect a read-only key** | Dedicated read-only HMAC key with history access |
 | Trade through the desktop app | **API Keys → Add Account** | Account reads and order permissions for the product you use |
 
 For Bybit and Binance, create a separate key for this installation. Keep withdrawal and transfer permissions disabled. Enable trading only if you intend to submit real orders. [Binance explains the permission types and IP restrictions](https://www.binance.com/en/academy/articles/what-are-api-keys-and-security-types).
@@ -23,7 +23,7 @@ Schizo Terminal Local starts its own [server](../server.mjs) on `127.0.0.1:4364`
 | --- | --- |
 | Save a local profile | The app writes encrypted state to the desktop profile. The [storage code](../lib/store.mjs) shows how it handles the key on each OS. |
 | Open a public chart | The data provider receives market data requests. You can request prices without giving the app a trading key. |
-| Import account history | The Journal requests private records from the selected exchange. [Supported history readers](../public/journal-providers.mjs) cover Bybit and Binance. |
+| Import account history | The Journal requests private records from the selected exchange. [Supported history readers](../public/journal-providers.mjs) cover Bybit, Binance and OKX. |
 | Submit an exchange order | The local gateway sends an authenticated request through your computer’s network. The exchange decides whether to accept it. |
 | Check for an update | The [desktop updater](../electron/desktop-updates.cjs) checks GitHub for a release. You can disable automatic checks in **Updates**. |
 
@@ -47,6 +47,14 @@ A VPN, another network or a changing ISP address can change the outbound IP. If 
 ### Binance
 
 Select **Futures** for USDⓈ-M contracts. The terminal checks for Standard Futures or Portfolio Margin without changing your account mode. Use the separate **Spot** connection for Spot trading. For Journal history, choose **Binance USD-M Futures**. A Spot-only key cannot supply futures history.
+
+### OKX
+
+Choose **OKX** for global accounts or **OKX EU** for European accounts. Choose the matching **Demo** variant for simulated trading. These use separate API keys. US and Australian accounts require a different endpoint and are outside this connector's scope.
+
+Enter the API key, secret and OKX API passphrase. Use Read for Journal imports. Only enable Trade for order entry and keep withdrawals disabled. Check the account mode, margin and available contracts before trading. The ticket opens cross-margin swaps and eligible EU X-Perps. Risk uses the exchange contract count to close positions. New orders use independent client IDs without a broker tag.
+
+Start with a Demo key. Check balances and the position side, then compare a completed trade against OKX position history. The Journal imports up to 89 days and keeps earlier imports on this device. [OKX API reference](https://www.okx.com/docs-v5/en/)
 
 ### Hyperliquid
 

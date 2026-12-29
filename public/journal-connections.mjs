@@ -8,11 +8,17 @@ export async function discoverBybitConnections(accounts){
  }return [...found.values()].sort((a,b)=>Number(b.pinned)-Number(a.pinned));
 }
 export function automaticSyncDue({visible,hidden,busy,enabled,lastSync,now=Date.now()}){return visible&&!hidden&&!busy&&enabled&&now-(lastSync??0)>=300000;}
-export function journalExchange(account){return String(account?.exchange??'bybit').toLowerCase()==='binance'?'binance':'bybit';}
-export function journalEnvironment(account){return journalExchange(account)==='binance'?(account.environment??(account.testnet?'testnet':'mainnet')):bybitEnvironment(account);}
-export function journalSupported(account){return String(account?.exchange??'').toLowerCase()==='binance'||/^bybit(?:demo|inverse)?$/.test(String(account?.exchange??'').toLowerCase());}
+export function journalExchange(account){const name=String(account?.exchange??'bybit').toLowerCase();return /^okx(?:eu)?(?:demo)?$/.test(name)?name.replace(/demo$/,''):name==='binance'?'binance':'bybit';}
+export function journalEnvironment(account){if(journalExchange(account).startsWith('okx'))return /demo$/i.test(account.exchange)||account.testnet||account.demo?'demo':account.environment??'mainnet';return journalExchange(account)==='binance'?(account.environment??(account.testnet?'testnet':'mainnet')):bybitEnvironment(account);}
+export function journalSupported(account){return String(account?.exchange??'').toLowerCase()==='binance'||/^okx(?:eu)?(?:demo)?$/i.test(account?.exchange)||/^bybit(?:demo|inverse)?$/.test(String(account?.exchange??'').toLowerCase());}
 export async function discoverJournalConnections(accounts){
  const found=await discoverBybitConnections((accounts??[]).filter(a=>String(a?.exchange).toLowerCase()!=='bybitspot'));
- for(const a of Array.isArray(accounts)?accounts:[]){if(String(a?.exchange).toLowerCase()!=='binance'||a.active===false||!a.apiKey||!a.apiSecret)continue;const environment=a.testnet?'testnet':'mainnet';found.push({id:await fingerprint('binance|'+environment+'|'+a.apiKey),name:String(a.name??'Binance account').slice(0,60),exchange:'binance',environment,source:'saved',readOnly:false,pinned:!!a.pinned});}
+ for(const a of Array.isArray(accounts)?accounts:[]){if(journalExchange(a).startsWith('okx')){
+  if(a.active===false||!a.apiKey||!a.apiSecret||!a.passphrase)continue;
+  const exchange=journalExchange(a),environment=journalEnvironment(a),id=await fingerprint(exchange+'|'+environment+'|'+a.apiKey);
+  if(!found.some(c=>c.id===id))found.push({id,exchange,environment,name:String(a.name||'OKX account').slice(0,60),source:'saved',readOnly:false,pinned:!!a.pinned});
+  continue;
+ }
+ if(String(a?.exchange).toLowerCase()!=='binance'||a.active===false||!a.apiKey||!a.apiSecret)continue;const environment=a.testnet?'testnet':'mainnet';found.push({id:await fingerprint('binance|'+environment+'|'+a.apiKey),name:String(a.name??'Binance account').slice(0,60),exchange:'binance',environment,source:'saved',readOnly:false,pinned:!!a.pinned});}
  return found.sort((a,b)=>Number(b.pinned)-Number(a.pinned));
 }

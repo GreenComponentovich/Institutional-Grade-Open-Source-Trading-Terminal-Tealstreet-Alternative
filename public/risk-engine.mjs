@@ -10,14 +10,23 @@ export function createRiskEngine(exchange,account,emit,env=globalThis,tools=crea
  const locked=()=>number(state.lockedUntil)&&state.lockedUntil>now();
  const isBlocked=symbol=>{const c=coin(symbol);return !!policy&&tools.marketActive(policy,now())&&(policy.focus===true&&!(policy.focusCoins??['BTC','ETH']).includes(c)||(policy.blocked??[]).some(v=>v===c||v===String(symbol).toUpperCase()));};
  const exposure=()=>/spot$/i.test(exchange.name??exchange._exchangeName??'')?[]:exchange.store?.positions?.filter(p=>Number(p.contracts)>0&&!exchange.store?.marketsBySymbol?.[p.symbol]?.isSpot)??[];
- const closeAmount=p=>typeof exchange.getRiskCloseAmount==='function'?exchange.getRiskCloseAmount(p):Number(p.contracts);
+ const okx=/^okx(?:eu)?(?:demo)?$/i.test(exchange.name??exchange._exchangeName??'');
+ // OKX reports base exposure in contracts but its order size is a count of native contracts.
+ const closeAmount=p=>{
+  if(okx){
+   const size=Number(p.extra?.contractsNative??Math.abs(Number(p.info?.pos)));
+   if(!Number.isFinite(size)||size<=0)throw Error('Missing OKX contract quantity. Refresh positions before closing.');
+   return size;
+  }
+  return typeof exchange.getRiskCloseAmount==='function'?exchange.getRiskCloseAmount(p):Number(p.contracts);
+ };
  // Count open derivatives and reserve a slot for each distinct pending entry.
  // Recheck synchronously after any asynchronous spot validation, before dispatch.
  const reserved=new Map();
  const access=()=>readAccess?readAccess():policy;
  const cap=()=>{const limits=access()?.positionLimits;return Object.hasOwn(limits??{},account)?limits[account]:null;};
  function positionKey(item){
-  const hedged=item.positionMode==='hedge'||item.positionMode==='hedged'||Number(item.positionIdx)>0||exchange.store?.positions?.some(p=>p.symbol===item.symbol&&['hedge','hedged'].includes(p.positionMode));
+  const hedged=okx&&(['hedge','hedged','long_short_mode'].includes(exchange._accountPositionMode)||['long','short'].includes(item.info?.posSide))||item.positionMode==='hedge'||item.positionMode==='hedged'||Number(item.positionIdx)>0||exchange.store?.positions?.some(p=>p.symbol===item.symbol&&['hedge','hedged'].includes(p.positionMode));
   const direction=Number(item.positionIdx)===1?'long':Number(item.positionIdx)===2?'short':['buy','long'].includes(String(item.side).toLowerCase())?'long':'short';
   return item.symbol+(hedged?':'+direction:'');
  }
@@ -129,7 +138,7 @@ export function createRiskEngine(exchange,account,emit,env=globalThis,tools=crea
    emit({account,stopAlgorithms:true});
    try{await (typeof exchange.cancelRiskEntryOrders==='function'?exchange.cancelRiskEntryOrders():exchange.cancelAllOrders());}catch(e){state.error='Order cancellation: '+String(e.message??e).slice(0,180);}
    const errors=[];
-   for(const p of exposure())try{await exchange.placeOrder({symbol:p.symbol,side:p.side==='long'?'sell':'buy',type:'market',amount:closeAmount(p),reduceOnly:true});}catch(e){errors.push(p.symbol+': '+String(e.message??e).slice(0,160));}
+   for(const p of exposure())try{await exchange.placeOrder({symbol:p.symbol,side:p.side==='long'?'sell':'buy',type:'market',amount:closeAmount(p),reduceOnly:true,...(okx?{okxCloseMode:p.info?.mgnMode??p.marginType}: {})});}catch(e){errors.push(p.symbol+': '+String(e.message??e).slice(0,160));}
    if(errors.length)state.error=errors.join(' · ');state.status=exposure().length?'verifying':'cooldown';report(true);
   }finally{busy=false;}
  }
