@@ -27,7 +27,7 @@ export function createRiskEngine(exchange,account,emit,env=globalThis,tools=crea
  const access=()=>readAccess?readAccess():policy;
  const cap=()=>{const limits=access()?.positionLimits;return Object.hasOwn(limits??{},account)?limits[account]:null;};
  function positionKey(item){
-  const hedged=(okx||blofin)&&(['hedge','hedged','long_short_mode'].includes(exchange._accountPositionMode)||['long','short'].includes(item.info?.posSide??item.info?.positionSide))||item.positionMode==='hedge'||item.positionMode==='hedged'||Number(item.positionIdx)>0||exchange.store?.positions?.some(p=>p.symbol===item.symbol&&['hedge','hedged'].includes(p.positionMode));
+  const hedged=(exchange.name==='bitget'&&(exchange._accountPositionMode==='hedged'||item.info?.posMode==='hedge_mode'||item.info?.holdMode==='hedge_mode'))||(okx||blofin)&&(['hedge','hedged','long_short_mode'].includes(exchange._accountPositionMode)||['long','short'].includes(item.info?.posSide??item.info?.positionSide))||item.positionMode==='hedge'||item.positionMode==='hedged'||Number(item.positionIdx)>0||exchange.store?.positions?.some(p=>p.symbol===item.symbol&&['hedge','hedged'].includes(p.positionMode));
   const direction=Number(item.positionIdx)===1?'long':Number(item.positionIdx)===2?'short':['buy','long'].includes(String(item.side).toLowerCase())?'long':'short';
   return item.symbol+(hedged?':'+direction:'');
  }
@@ -114,6 +114,14 @@ export function createRiskEngine(exchange,account,emit,env=globalThis,tools=crea
     if(closed||exchange.isDisposed)throw Error('The account connection changed. No new order was sent.');
     check(true);
     if(assertOrder(row,exit===true)&&!spot)entries.push(row);
+   }
+   // On a flat Bitget account the first batch can open both hedge sides.
+   // Resolve its position mode before counting slots, even without positions.
+   if(entries.length&&cap()!=null&&exchange.name==='bitget'&&typeof exchange.verifyRiskPositionMode==='function'){
+    await exchange.verifyRiskPositionMode(entries[0].symbol);
+    if(closed||exchange.isDisposed)throw Error('The account connection changed. No new order was sent.');
+    check(true);
+    for(const row of entries)if(readAccess)checkMarket(row);else assertOrder(row,false);
    }
    const holds=checkSlots(entries,true);
    let accepted=false;

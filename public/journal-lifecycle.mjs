@@ -15,7 +15,7 @@ export function mergeAdjustments(previous=[],incoming=[]){const key=a=>a.categor
 export function mergeExecutionRanges(...sets){const ranges=sets.flat().map(r=>{if(!r||!Number.isFinite(r.start)||!Number.isFinite(r.end)||r.end<r.start)throw Error('Invalid execution coverage.');return {start:r.start,end:r.end};}).sort((a,b)=>a.start-b.start),merged=[];for(const range of ranges){const last=merged.at(-1);if(last&&range.start<=last.end+1)last.end=Math.max(last.end,range.end);else merged.push(range);}if(merged.length>100)throw Error('Too many separate execution import ranges.');return merged;}
 export function cleanExecutionData(value){
  if(value?.exchange==='binance')return cleanBinanceExecutionData(value);
- const okx=['okx','blofin'].includes(value?.exchange);
+ const okx=['okx','blofin','bitget'].includes(value?.exchange);
  if(value?.exchange&&!okx&&value.exchange!=='bybit')throw Error('Unsupported execution provider.');
  if(!value||!Array.isArray(value.fills)||value.fills.length>MAX_EXECUTIONS||!Array.isArray(value.positions)||value.positions.length>1000||!value.complete||!['start','end','at'].every(k=>Number.isFinite(value[k]))||value.end<value.start)throw Error('Incomplete execution snapshot.');
  const fills=value.fills.map(f=>{if(!f||okx&&(!['long','short','net'].includes(f.lane)||f.marginMode!=null&&!['cross','isolated'].includes(f.marginMode))||!['linear','inverse'].includes(f.category)||!['Buy','Sell'].includes(f.side)||!['qty','price','time'].every(k=>Number.isFinite(f[k])&&f[k]>0)||f.closedQty!==null&&(!Number.isFinite(f.closedQty)||f.closedQty<0||f.closedQty>f.qty)||!['id','execId','orderId','symbol','sequence'].every(k=>typeof f[k]==='string'&&f[k].length<240)||f.fee!==null&&!Number.isFinite(f.fee))throw Error('Invalid execution record.');return Object.fromEntries(['id','execId','orderId','symbol','category','side','qty','closedQty','price','time','fee','sequence','leavesQty',...okx?['lane','marginMode']:[]].map(k=>[k,f[k]]));});
@@ -24,7 +24,7 @@ export function cleanExecutionData(value){
  return {...okx?{exchange:value.exchange}:{},fills:mergeExecutions([],fills),positions,adjustments:mergeAdjustments([],adjustments),ranges:mergeExecutionRanges(value.ranges??[{start:value.start,end:value.end}]),start:value.start,end:value.end,at:value.at,complete:true};
 }
 export function positionLifecycles(closeRecords,executionData){
- if(['okx','blofin'].includes(executionData?.exchange))return okxPositionLifecycles(closeRecords,executionData);
+ if(['okx','blofin','bitget'].includes(executionData?.exchange))return okxPositionLifecycles(closeRecords,executionData);
  if(executionData?.exchange==='binance')return binancePositionLifecycles(closeRecords,executionData);
  if(!executionData?.complete)return {completed:[],open:[],incomplete:[],unassigned:closeRecords.length,available:false};
  const coverage=mergeExecutionRanges(executionData.ranges??[{start:executionData.start,end:executionData.end}]);
