@@ -42,7 +42,11 @@ The sample has 40 losses and no breakeven trades. Breakeven trades count in the 
 
 ## Use your own exchange history
 
-Choose **Exit sample**, then **Journal → Connections → Connect a read-only key**. The desktop Journal imports Bybit linear and inverse closes, Binance USDⓈ-M Futures history, BloFin USDT perpetuals and fully closed OKX swaps and eligible EU X-Perps. For a first check, match a single close against the exchange using the symbol, time, settlement currency and reported costs.
+Choose **Exit sample**, then **Journal → Connections → Connect a read-only key**. The desktop Journal imports Bybit linear and inverse closes, Binance USDⓈ-M Futures history, Bitget and BloFin USDT perpetuals and fully closed OKX swaps and eligible EU X-Perps. For a first check, match a single close against the exchange using the symbol, time, settlement currency and reported costs.
+
+## Bitget positions and fills
+
+Use a [saved Bitget account](CONNECTIONS.md#bitget) or a dedicated key whose read-only status Bitget confirms. The [Bitget reader](../public/journal-bitget.mjs) requests up to 90 days in windows of at most 30 days. Classic and Unified accounts use different endpoints. Net profit comes from the exchange and includes fees and funding. The Journal only draws fill markers when entry and exit quantities reconcile with the completed position. Earlier imported history stays on this device.
 
 ## BloFin positions and fills
 

@@ -30,6 +30,10 @@ export function marketAssetClass(market, venue, known = labels) {
   const info = market.info ?? {};
   const base = String(market.base ?? '').toUpperCase();
   const lookup = (catalogue, symbol) => Object.hasOwn(catalogue, symbol) ? catalogue[symbol] : '';
+  if (exchange === 'bitget') {
+    const type = String(info.symbolType ?? '').toLowerCase();
+    return lookup({stock:'Stock',metal:'Commodity',commodity:'Commodity',index:'Index',etf:'ETF',forex:'FX',crypto:'Crypto'},type) || (String(info.isRwa).toLowerCase()==='yes'?'Stock':'');
+  }
   if (exchange === 'blofin') return lookup({Crypto:'Crypto',Stocks:'Stock',Indices:'Index',Commodities:'Commodity',ETFs:'ETF',Forex:'FX'},info.assetClass);
   if (exchange.startsWith('okx')) {
     if (String(info.instCategory) === '3' && known.binance && lookup(known.binance, base) === 'ETF') return 'ETF';

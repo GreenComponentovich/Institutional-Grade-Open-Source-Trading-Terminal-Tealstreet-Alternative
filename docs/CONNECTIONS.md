@@ -8,10 +8,10 @@
 | --- | --- | --- |
 | Watch prices, charts, trades or depth | **Trade** | No API key |
 | Practice submitting orders | [Browser demo](https://schizo.pro/demo) | Simulated account |
-| Import Bybit, OKX, BloFin or Binance futures history | **Journal → Connections → Connect a read-only key** | Dedicated read-only HMAC key with history access |
+| Import Bybit, OKX, Bitget, BloFin or Binance futures history | **Journal → Connections → Connect a read-only key** | Dedicated read-only HMAC key with history access |
 | Trade through the desktop app | **API Keys → Add Account** | Account reads and order permissions for the product you use |
 
-For Bybit, Binance, BloFin and OKX, create a separate key for this installation. Keep withdrawal and transfer permissions disabled. Enable trading only if you intend to submit real orders. [Binance explains the permission types and IP restrictions](https://www.binance.com/en/academy/articles/what-are-api-keys-and-security-types).
+For Bybit, Binance, Bitget, BloFin and OKX, create a separate key for this installation. Keep withdrawal and transfer permissions disabled. Enable trading only if you intend to submit real orders. [Binance explains the permission types and IP restrictions](https://www.binance.com/en/academy/articles/what-are-api-keys-and-security-types).
 
 **A separate Journal key is useful even if you already trade.** The Journal checks dedicated keys for read-only access. Selecting an existing trading connection in the Journal leaves that key’s original permissions intact.
 
@@ -23,7 +23,7 @@ Schizo Terminal Local starts its own [server](../server.mjs) on `127.0.0.1:4364`
 | --- | --- |
 | Save a local profile | The app writes encrypted state to the desktop profile. The [storage code](../lib/store.mjs) shows how it handles the key on each OS. |
 | Open a public chart | The data provider receives market data requests. You can request prices without giving the app a trading key. |
-| Import account history | The Journal requests private records from the selected exchange. [Supported history readers](../public/journal-providers.mjs) cover Bybit, Binance, BloFin and OKX. |
+| Import account history | The Journal requests private records from the selected exchange. [Supported history readers](../public/journal-providers.mjs) cover Bybit, Binance, Bitget, BloFin and OKX. |
 | Submit an exchange order | The local gateway sends an authenticated request through your computer’s network. The exchange decides whether to accept it. |
 | Check for an update | The [desktop updater](../electron/desktop-updates.cjs) checks GitHub for a release. You can disable automatic checks in **Updates**. |
 
@@ -47,6 +47,15 @@ A VPN, another network or a changing ISP address can change the outbound IP. If 
 ### Binance
 
 Select **Futures** for USDⓈ-M contracts. The terminal checks for Standard Futures or Portfolio Margin without changing your account mode. Use the separate **Spot** connection for Spot trading. For Journal history, choose **Binance USD-M Futures**. A Spot-only key cannot supply futures history.
+
+### Bitget
+
+1. Select **API Keys → Add Account → Bitget**. The connector covers USDT perpetuals. It checks whether your key belongs to Classic or Unified (UTA) before routing private requests.
+2. Set **Testnet** for Bitget Demo Trading and use a Demo key. Keep it off for live trading. Enter the key, secret and matching API passphrase. Use account and position reads, plus futures order access only if trading. Leave withdrawals off.
+3. Check the displayed account balance, position mode, side and base quantity. In hedge mode use Reduce to exit an existing side. Check the exchange after amending a chart line. A combined Unified TP/SL strategy must be cancelled as a pair.
+4. In **Journal → Connections**, select the saved account for [closed trades and fills](JOURNAL.md#bitget-positions-and-fills). For a separate key, the app must be able to verify read-only access.
+
+[Bitget Demo API](https://www.bitget.com/docs/classic/demo-trading/rest-api) · [Unified strategy orders](https://www.bitget.com/legacy-docs/uta/strategy/Place-Strategy-Order)
 
 ### BloFin
 
